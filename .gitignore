@@ -4,3 +4,4 @@ test-results/
 playwright-report/
 __pycache__/
 sql/lokalni/
+_pro_chat/
