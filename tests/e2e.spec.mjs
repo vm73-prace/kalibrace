@@ -75,16 +75,16 @@ test('název přístroje: výrobce se nezopakuje, když jím model začíná', a
   await page.goto('/?demo=1#/novy');
   await page.locator('#f_vyrobce').fill('Testo');
   await page.locator('#f_model').fill('Testo 417');
-  await page.locator('#f_vyrobni_cislo').fill('63472674');
+  await page.locator('#f_vyrobni_cislo').fill('41700199');
   await page.locator('form button[type=submit]').last().click();
   await expect(page.locator('.hero h1')).toHaveText('Testo 417');
   await page.getByRole('link', { name: '‹ Přehled' }).click(); // goto by demo data vrátil do výchozího stavu
-  await expect(karta(page, '63472674').locator('.t')).toHaveText('Testo 417');
+  await expect(karta(page, '41700199').locator('.t')).toHaveText('Testo 417');
   // model bez výrobce („417“) – výrobce zůstane
   await expect(karta(page, '41700101').locator('.t')).toHaveText('Testo 417');
 });
 
-test('přepínač Vše / Jen problémy: vybraná volba v tmavém režimu jako Servis', async ({ page }) => {
+test('přepínač Vše / Jen problémy: vybraná volba v tmavém režimu jako sesterské appky', async ({ page }) => {
   await page.emulateMedia({ colorScheme: 'dark' });
   await page.goto('/?demo=1');
   await expect(page.locator('.seg button[aria-pressed="true"]')).toHaveCSS('background-color', 'rgb(99, 99, 102)');

@@ -74,7 +74,7 @@ Konkrétní UUID, e-maily a hotové skripty patří jen do interních podkladů,
   spustí [`scripts/kontrola.py`](scripts/kontrola.py). E-mail přijde, když skupině (nebo kusu v nezelené skupině) zbývá
   právě *předstih + doba v laboratoři*, 14, 7, 1 nebo 0 dní, a každé pondělí souhrn, pokud je něco oranžové nebo červené.
 - Data čte funkce `kalibrace.upozorneni_data` s vlastním tokenem (v databázi jen jeho SHA-256), **žádný service_role**.
-- Příjemce se bere z appky (Nastavení → E-mail), ne z repa. Log v Actions je veřejný, proto neobsahuje výrobní čísla, jména ani e-maily.
+- Příjemce se bere z appky (Nastavení → E-mail), ne z repa. Log v Actions je veřejný, proto neobsahuje názvy skupin (jen pořadí), výrobní čísla, jména ani e-maily.
 - **Ruční běh:** GitHub → Actions → *Kontrola kalibrací* → *Run workflow*:
   `dry_run` = jen vypíše důvody a předmět; `test_email` = pošle jeden zkušební e-mail bez ohledu na pravidla.
   Z PowerShellu: `gh workflow run kontrola.yml -f dry_run=false -f test_email=true`.

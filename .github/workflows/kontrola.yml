@@ -1,6 +1,6 @@
 # Denní kontrola kalibrací a e-mailové upozornění (scripts/kontrola.py).
 # Cron 5:00 UTC = 6:00 v zimě / 7:00 v létě (pražský čas). Ručně: Actions → Kontrola kalibrací → Run workflow.
-# Repo je veřejné: log nesmí obsahovat výrobní čísla, jména ani e-maily (skript je nevypisuje).
+# Repo je veřejné: log nesmí obsahovat názvy skupin, výrobní čísla, jména ani e-maily (skript je nevypisuje).
 name: Kontrola kalibrací
 
 on:

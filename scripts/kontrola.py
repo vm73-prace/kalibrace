@@ -27,6 +27,7 @@ from datetime import date, datetime, timedelta
 from email.message import EmailMessage
 
 APP_URL = 'https://vm73-prace.github.io/kalibrace/'
+VERZE = 2  # 2: log a důvody bez názvů skupin (repo je veřejné), skupina = pořadí v přehledu
 # Konzole Windows (cp1250) neumí všechny znaky – výpis nesmí shodit skript
 if hasattr(sys.stdout, 'reconfigure'):
     sys.stdout.reconfigure(errors='replace')
@@ -177,17 +178,17 @@ def spocitej(data, dnes):
 def duvody(prehled, dnes):
     """Seznam důvodů k odeslání (prázdný = neposílat)."""
     r = []
-    for G in prehled:
+    for i, G in enumerate(prehled, 1):
         gs = G['gs']
         if gs['stav'] == 'prazdna':
             continue
         if gs['zbyva'] is not None and gs['zbyva'] in PRAHY | {gs['okno']}:
-            r.append(f"skupina {G['g']['nazev']}: zbývá {gs['zbyva']} dní")
+            r.append(f"skupina {i}: zbývá {gs['zbyva']} dní")
         if gs['stav'] != 'zelena':  # v zelené skupině je propadání kusů záměrné (rotace)
             for x in G['polozky']:
                 s = x['s']
                 if s['stav'] in ('platna', 'brzy') and s['zbyva'] in PRAHY | {s['okno']}:
-                    r.append(f"přístroj ve skupině {G['g']['nazev']}: zbývá {s['zbyva']} dní")
+                    r.append(f"přístroj ve skupině {i}: zbývá {s['zbyva']} dní")
     if den(dnes).weekday() == 0 and any(G['gs']['stav'] in ('oranzova', 'cervena') for G in prehled):
         r.append('pondělní souhrn')
     return r
@@ -300,12 +301,12 @@ def main(argv):
     dry = '--dry-run' in argv and not test
     nahled = argv[argv.index('--nahled') + 1] if '--nahled' in argv else None
     dnes = dnes_praha()
-    log('start', 'dnes', dnes, '(dry-run)' if dry else '', '(náhled)' if nahled else '', '(zkušební e-mail)' if test else '')
+    log('start', 'verze', VERZE, 'dnes', dnes, '(dry-run)' if dry else '', '(náhled)' if nahled else '', '(zkušební e-mail)' if test else '')
     data = nacti_data()
     prehled = spocitej(data, dnes)
-    # Repo je veřejné → log bez výrobních čísel, jmen a e-mailu
-    for G in prehled:
-        log('skupina', G['g']['nazev'], G['gs']['stav'], 'zbývá', G['gs']['zbyva'], 'ks', G['gs']['aktivnich'])
+    # Repo je veřejné → log bez názvů skupin, výrobních čísel, jmen a e-mailu (skupina = pořadí jako v appce)
+    for i, G in enumerate(prehled, 1):
+        log('skupina', i, G['gs']['stav'], 'zbývá', G['gs']['zbyva'], 'ks', G['gs']['aktivnich'])
     d = duvody(prehled, dnes)
     log('důvody:', '; '.join(d) if d else 'žádné')
     pr, telo = predmet(prehled), text_emailu(prehled, dnes)

@@ -79,7 +79,7 @@ Z poslední kalibrace (`platnost_do`, včetně toho dne) a dneška (časová zó
 - **Frontend:** vanilla HTML/CSS/JS bez build kroku (Supabase JS z CDN, verze napevno). PWA: `manifest.json`, `sw.js` s verzovanou cache (cachovat jen shell appky, data a PDF ne).
 - **Supabase:**
   - Auth: e-mail + heslo, registrace v Supabase vypnuté, uživatele založí Vladan ručně.
-  - Projekt: **sdílený „servisní záznamy“** (ref `pqehuuamgecmdmrdhmza`, appky servis, klima, kucharka). Na objekty ostatních appek se nesahá.
+  - Projekt: **sdílený „servisní záznamy“** (ref `pqehuuamgecmdmrdhmza`, další appky – viz interní podklady). Na objekty ostatních appek se nesahá.
   - Postgres: vlastní schéma **`kalibrace`** s tabulkami níže, **RLS na všech tabulkách**: `owner = auth.uid()` **a** aktivní profil s hodnotou `'kalibrace'` v `public.profily.aplikace`. Granty jen pro `authenticated`. Schéma přidat do *Data API → Exposed schemas*, v appce `supabase.schema('kalibrace')`.
   - Storage: privátní buckety `kalibrace-protokoly` (PDF / JPG, max 10 MB) a `kalibrace-fotky` (miniatury). Přístup přes podepsané URL, cesta `<uid>/<soubor>`, politiky podle ownera a `profily.aplikace`.
   - Do appky jen publishable / anon klíč.

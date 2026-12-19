@@ -129,8 +129,8 @@ class Beh(unittest.TestCase):
         self.srv = http.server.ThreadingHTTPServer(('127.0.0.1', 0), H)
         threading.Thread(target=self.srv.serve_forever, daemon=True).start()
         self.env = {'KALIBRACE_SUPABASE_URL': f'http://127.0.0.1:{self.srv.server_address[1]}', 'KALIBRACE_SUPABASE_PUBLISHABLE_KEY': 'sb_publishable_x',
-                    'KALIBRACE_NOTIFY_TOKEN': 'tajny-token', 'KALIBRACE_SMTP_HOST': 'smtp.firma.cz', 'KALIBRACE_SMTP_PORT': '587',
-                    'KALIBRACE_SMTP_USER': 'servis@firma.cz', 'KALIBRACE_SMTP_PASSWORD': 'heslo'}
+                    'KALIBRACE_NOTIFY_TOKEN': 'tajny-token', 'KALIBRACE_SMTP_HOST': 'smtp.example.com', 'KALIBRACE_SMTP_PORT': '587',
+                    'KALIBRACE_SMTP_USER': 'servis@example.com', 'KALIBRACE_SMTP_PASSWORD': 'heslo'}
         self.puvodni_env = dict(os.environ)
         os.environ.update(self.env)
         self.odeslane = []
@@ -178,8 +178,8 @@ class Beh(unittest.TestCase):
         self.assertEqual((h['apikey'], h['Content-Profile'], body), ('sb_publishable_x', 'kalibrace', {'token': 'tajny-token'}))
         self.assertNotIn('Authorization', h)  # žádný service_role
         m = self.odeslane[0]
-        self.assertEqual((m['host'], m['port'], m['tls'], m['login']), ('smtp.firma.cz', 587, True, 'servis@firma.cz'))
-        self.assertEqual((m['msg']['From'], m['msg']['To']), ('servis@firma.cz', 'prijemce@example.com'))
+        self.assertEqual((m['host'], m['port'], m['tls'], m['login']), ('smtp.example.com', 587, True, 'servis@example.com'))
+        self.assertEqual((m['msg']['From'], m['msg']['To']), ('servis@example.com', 'prijemce@example.com'))
         self.assertEqual(m['msg']['Subject'], 'Kalibrace: 0 brzy vyprší, 1 propadlé')
         self.assertEqual((m['ctx'].verify_mode, m['ctx'].check_hostname), (K.ssl.CERT_REQUIRED, True))
 
@@ -190,6 +190,21 @@ class Beh(unittest.TestCase):
         m = self.odeslane[0]
         self.assertEqual((m['port'], m['tls']), (465, False))
         self.assertEqual((m['ctx'].verify_mode, m['ctx'].check_hostname), (K.ssl.CERT_REQUIRED, True))
+
+    def test_log_bez_nazvu_skupin(self):
+        import contextlib
+        import io
+        self.data['skupiny'][0]['nazev'] = 'Tajná skupina'
+        K.dnes_praha = lambda: '2026-11-16'  # pondělí → důvod „pondělní souhrn“
+        self.data['kalibrace'][0]['platnost_do'] = '2026-11-23'  # zbývá 7 dní → důvod se skupinou
+        out = io.StringIO()
+        with contextlib.redirect_stdout(out):
+            K.main(['--dry-run'])
+        log = out.getvalue()
+        self.assertIn('skupina 1', log)
+        self.assertIn('verze 2', log)
+        self.assertNotIn('Tajná', log)
+        self.assertNotIn('g0-A', log)  # výrobní číslo
 
     def test_dry_run_a_nahled_nic_neposilaji(self):
         import tempfile
@@ -347,7 +362,7 @@ class SmtpBezpecnost(unittest.TestCase):
         import os
         stare = dict(os.environ)
         os.environ.update({'KALIBRACE_SMTP_HOST': '127.0.0.1', 'KALIBRACE_SMTP_PORT': str(server.port),
-                           'KALIBRACE_SMTP_USER': 'servis@firma.cz', 'KALIBRACE_SMTP_PASSWORD': 'tajne-heslo'})
+                           'KALIBRACE_SMTP_USER': 'servis@example.com', 'KALIBRACE_SMTP_PASSWORD': 'tajne-heslo'})
         try:
             K.posli('prijemce@example.com', 'Test', 'text')
         finally:
