@@ -45,13 +45,15 @@ Jednoduchá evidence měřicích přístrojů HVAC servisu. Hlídá platnost kal
 - Appka: `index.html`, `app.css`, `app.js`, `calc.js` (výpočty mezi `// <calc>` … `// </calc>`), `demo.js`, PWA `manifest.json`, `sw.js`, `icon-*.png`; `icons/` (SVG, `node icons/render.mjs B`)
 - `sql/` (průzkum, migrace 001–002, rollbacky, README), `scripts/kontrola.py` + `requirements.txt`, `.github/workflows/`
 - `tests/`: `cases.json` (Node i Python), `calc.test.mjs`, `sql.test.mjs` (PGlite), `e2e.spec.mjs`, `supabase.spec.mjs` + `supabase-mock.mjs`, `test_kontrola.py`
-- Testy: `npm test` (Node 48 + Python 21 + Playwright 280); Python potřebuje `pip install -r requirements.txt`
+- Testy: `npm test` (Node 48 + Python 22 + Playwright 280); Python potřebuje `pip install -r requirements.txt`
 
 ## Aktuální stav (2026-12-19)
 
 - **Nasazená verze 10** (2026-11-22): Odhlásit jen toto zařízení, po chybě nebo 5 s smazání lokálně; událost `storage` odhlásí ostatní záložky. Meze v `HISTORIE.md`.
 - **Neověřeno:** skutečný účet a Supabase (dělá správce: přihlásit PC i iPhone → na PC Odhlásit → iPhone po znovuotevření zůstává přihlášený, PC po F5 ne), skutečný Avast AntiTrack, WebKit na iPhonu.
 - Data patří pracovnímu účtu správce (převod uzavřen 2026-11-19). 4 historické kalibrace s PDF, všechny propadlé.
+- **Kontrola veřejného repa (2026-12-19):** neutralizováno (fiktivní SN v testu, bez názvů ostatních appek, `example.com`); **skript upozornění v2**: log a důvody uvádějí skupinu jen pořadím, ne názvem. Staré běhy „Kontrola kalibrací“ smazány 19. 12. (zůstal ověřovací dry_run 50536452252).
+- **Čeká:** vyřízení žádosti na podporu GitHubu o odstranění 20 starých commitů z doby před zkrácením historie (seznam a podrobnosti v `kalibrace-interni`). Po vyřízení ověřit, že `gh api repos/vm73-prace/kalibrace/commits/12434aca3cdab9463192fbe80e53decfb7857315` vrací 404.
 
 ## Další kroky
 
